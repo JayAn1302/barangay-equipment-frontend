@@ -40,6 +40,7 @@ export default function BorrowingSearch({
                     <option value="Borrowed">Borrowed</option>
                     <option value="Returned">Returned</option>
                     <option value="Overdue">Overdue</option>
+                    <option value="Partially Returned">Partially Returned</option>
                 </select>
 
             </div>

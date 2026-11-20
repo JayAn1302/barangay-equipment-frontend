@@ -4,10 +4,12 @@ import {
     getBorrowings,
     createBorrowing,
     returnBorrowing,
+    extendBorrowing,
      deleteBorrowing
 } from "../services/borrowingService";
 
 import ReturnEquipmentModal from "../components/Borrowings/ReturnEquipmentModal";
+import ExtendBorrowingModal from "../components/Borrowings/ExtendBorrowingModal";
 
 import { getBorrowers } from "../services/borrowerService";
 import { getEquipments } from "../services/equipmentService";
@@ -27,6 +29,7 @@ export default function Borrowings() {
     const [borrowings, setBorrowings] = useState([]);
     const [openModal, setOpenModal] = useState(false);
     const [returnModal, setReturnModal] = useState(false);
+    const [extendModal, setExtendModal] = useState(false);
     const [selectedBorrowing, setSelectedBorrowing] = useState(null);
     const [borrowers, setBorrowers] = useState([]);
     const [equipments, setEquipments] = useState([]);
@@ -157,6 +160,30 @@ async function handleReturn(data) {
 
 }
 
+async function handleExtend(data) {
+
+    try {
+
+        await extendBorrowing(selectedBorrowing.id, data);
+
+        toast.success("Return date extended!");
+
+        setExtendModal(false);
+
+        setSelectedBorrowing(null);
+
+        loadBorrowings();
+
+    }
+
+    catch (error) {
+
+        toast.error(getErrorMessage(error, "Failed to extend return date."));
+
+    }
+
+}
+
 async function handleDelete(id) {
 
     if (!window.confirm("Delete this borrowing record?")) return;
@@ -230,6 +257,13 @@ async function handleDelete(id) {
                     setReturnModal(true);
 
                 }}
+                onExtend={(item) => {
+
+                    setSelectedBorrowing(item);
+
+                    setExtendModal(true);
+
+                }}
                 onDelete={handleDelete}
             />
 
@@ -246,6 +280,24 @@ async function handleDelete(id) {
                 equipments={equipments}
 
                 saving={saving}
+
+            />
+
+            <ExtendBorrowingModal
+
+                open={extendModal}
+
+                borrowing={selectedBorrowing}
+
+                onClose={() => {
+
+                    setExtendModal(false);
+
+                    setSelectedBorrowing(null);
+
+                }}
+
+                onSave={handleExtend}
 
             />
 

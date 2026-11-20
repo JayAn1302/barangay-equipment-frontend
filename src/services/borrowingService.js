@@ -24,6 +24,14 @@ export const updateBorrowing = async (id, data) => {
 
 };
 
+export const extendBorrowing = async (id, data) => {
+
+    const response = await api.put(`/Borrowings/${id}/extend`, data);
+
+    return response.data;
+
+};
+
 export const returnBorrowing = async (id, data) => {
 
     const response = await api.put(`/Borrowings/${id}/return`, data);

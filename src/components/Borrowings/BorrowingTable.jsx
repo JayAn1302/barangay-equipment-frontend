@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { RotateCcw, Trash2, User, Package, ChevronLeft, ChevronRight } from "lucide-react";
+import { RotateCcw, CalendarPlus, Trash2, User, Package, ChevronLeft, ChevronRight } from "lucide-react";
 
 const PAGE_SIZE = 5;
 
 export default function BorrowingTable({
     borrowings,
     onReturn,
+    onExtend,
     onDelete,
 }) {
 
@@ -235,6 +236,22 @@ export default function BorrowingTable({
                                 <td className="px-6 py-4">
 
                                     <div className="flex justify-center gap-3">
+
+                                        {(item.status === "Borrowed" ||
+                                        item.status === "Overdue" ||
+                                        item.status === "Partially Returned") && (
+
+                                            <button
+                                                onClick={() => onExtend(item)}
+                                                className="text-slate-500 transition hover:text-navy"
+                                                title="Extend Return Date"
+                                            >
+
+                                                <CalendarPlus size={17} />
+
+                                            </button>
+
+                                        )}
 
                                         {(item.status === "Borrowed" ||
                                         item.status === "Overdue" ||
