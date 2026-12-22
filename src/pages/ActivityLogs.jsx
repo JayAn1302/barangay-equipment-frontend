@@ -10,6 +10,7 @@ export default function ActivityLogs() {
 
     const [logs, setLogs] = useState([]);
     const [search, setSearch] = useState("");
+    const [moduleFilter, setModuleFilter] = useState("All");
 
     useEffect(() => {
         loadLogs();
@@ -31,7 +32,12 @@ export default function ActivityLogs() {
 
     }
 
+    // Choices come from the logs themselves
+    const modules = [...new Set(logs.map(log => log.module))].sort();
+
     const filteredLogs = logs.filter(log =>
+
+        (moduleFilter === "All" || log.module === moduleFilter) && (
 
         log.fullName.toLowerCase().includes(search.toLowerCase()) ||
 
@@ -40,6 +46,8 @@ export default function ActivityLogs() {
         log.module.toLowerCase().includes(search.toLowerCase()) ||
 
         log.action.toLowerCase().includes(search.toLowerCase())
+
+        )
 
     );
 
@@ -56,6 +64,18 @@ export default function ActivityLogs() {
                 onChange={(e) => setSearch(e.target.value)}
 
             />
+
+            <select
+                value={moduleFilter}
+                onChange={(e) => setModuleFilter(e.target.value)}
+                aria-label="Filter by module"
+                className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none"
+            >
+                <option value="All">All modules</option>
+                {modules.map(name => (
+                    <option key={name} value={name}>{name}</option>
+                ))}
+            </select>
 
             <ActivityTable
 

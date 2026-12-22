@@ -1,9 +1,10 @@
-import { Pencil, Trash2, User } from "lucide-react";
+import { Pencil, Trash2, User, History } from "lucide-react";
 
 export default function BorrowerTable({
     borrowers,
     onEdit,
     onDelete,
+    onHistory,
 }) {
     return (
         <div className="fade-up overflow-hidden rounded-2xl border border-line bg-surface">
@@ -133,6 +134,17 @@ export default function BorrowerTable({
                                 <td className="px-6 py-4">
 
                                     <div className="flex justify-center gap-3">
+
+                                        <button
+                                            onClick={() => onHistory(item)}
+                                            title="View borrowing history"
+                                            aria-label="View borrowing history"
+                                            className="text-slate-500 transition hover:text-royal"
+                                        >
+
+                                            <History size={17} />
+
+                                        </button>
 
                                         <button
                                             onClick={() => onEdit(item)}

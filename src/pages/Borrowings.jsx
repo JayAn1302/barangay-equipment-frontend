@@ -1,4 +1,5 @@
 import { useEffect, useState, useContext } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import {
     getBorrowings,
@@ -35,6 +36,23 @@ export default function Borrowings() {
     const [equipments, setEquipments] = useState([]);
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("All");
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    useEffect(() => {
+
+        const id = searchParams.get("id");
+
+        if (!id) return;
+
+        const match = borrowings.find(b => String(b.id) === id);
+
+        if (!match) return;
+
+        setSearch(match.referenceNo);
+        setStatusFilter("All");
+        setSearchParams({}, { replace: true });
+
+    }, [searchParams, borrowings, setSearchParams]);
 
     useEffect(() => {
 

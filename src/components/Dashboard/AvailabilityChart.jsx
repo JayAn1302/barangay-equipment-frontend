@@ -3,7 +3,9 @@ import { PackageCheck } from "lucide-react";
 export default function AvailabilityChart({ dashboard }) {
     if (!dashboard) return null;
 
-    const total = dashboard.totalEquipment || 1;
+    // Scale the bars in units, not in number of equipment records
+    const total =
+        dashboard.availableEquipment + dashboard.borrowedEquipment || 1;
 
     const items = [
         {
@@ -17,8 +19,7 @@ export default function AvailabilityChart({ dashboard }) {
             color: "bg-royal",
         },
         {
-            // Change this to dashboard.returnedEquipment later
-            title: "Returned",
+            title: "Under Maintenance",
             value: dashboard.maintenanceEquipment,
             color: "bg-gold",
         },

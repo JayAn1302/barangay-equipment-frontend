@@ -11,6 +11,7 @@ import BorrowerHeader from "../components/Borrowers/BorrowerHeader";
 import BorrowerSearch from "../components/Borrowers/BorrowerSearch";
 import BorrowerTable from "../components/Borrowers/BorrowerTable";
 import DeleteBorrowerModal from "../components/Borrowers/DeleteBorrowerModal";
+import BorrowingHistoryModal from "../components/Borrowers/BorrowingHistoryModal";
 
 export default function Borrowers() {
 
@@ -20,6 +21,7 @@ export default function Borrowers() {
     const [deleteModal, setDeleteModal] = useState(false);
     const [deleteItem, setDeleteItem] = useState(null);
     const [search, setSearch] = useState("");
+    const [historyBorrower, setHistoryBorrower] = useState(null);
     const filteredBorrowers = borrowers.filter(item =>
     item.fullName.toLowerCase().includes(search.toLowerCase())
 );
@@ -128,6 +130,7 @@ async function handleDelete(id) {
 
             <BorrowerTable
                 borrowers={filteredBorrowers}
+                onHistory={setHistoryBorrower}
                 onEdit={(item) => {
 
                     setSelectedBorrower(item);
@@ -143,6 +146,13 @@ async function handleDelete(id) {
 
                 }}
             />
+
+            {historyBorrower && (
+                <BorrowingHistoryModal
+                    borrower={historyBorrower}
+                    onClose={() => setHistoryBorrower(null)}
+                />
+            )}
 
             <BorrowerModal
 

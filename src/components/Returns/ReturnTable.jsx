@@ -49,6 +49,10 @@ export default function ReturnTable({ returns }) {
 
                                     </span>
 
+                                    <p className="mt-1 whitespace-nowrap text-xs text-muted">
+                                        {item.referenceNo}
+                                    </p>
+
                                 </td>
 
                                 {/* Borrower */}

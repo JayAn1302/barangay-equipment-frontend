@@ -31,6 +31,7 @@ export default function Equipment() {
     const [searchParams] = useSearchParams();
     const selectedId = searchParams.get("id");
     const [search, setSearch] = useState("");
+    const [statusFilter, setStatusFilter] = useState("All");
     const role = getRole();
 
     useEffect(() => {
@@ -167,7 +168,8 @@ export default function Equipment() {
             }
 
                 const filteredEquipments = equipments.filter(item =>
-                    item.equipmentName.toLowerCase().includes(search.toLowerCase())
+                    item.equipmentName.toLowerCase().includes(search.toLowerCase()) &&
+                    (statusFilter === "All" || item.status === statusFilter)
                 );
 
                 return (
@@ -185,6 +187,8 @@ export default function Equipment() {
             <EquipmentSearch
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                status={statusFilter}
+                onStatusChange={(e) => setStatusFilter(e.target.value)}
             />
 
             <EquipmentTable

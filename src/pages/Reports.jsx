@@ -17,41 +17,75 @@ export default function Reports() {
 
     const [activeTab, setActiveTab] = useState("borrowings");
 
-    const [reports, setReports] = useState([]);
+    const [loaded, setLoaded] = useState({ type: null, rows: [] });
+    const [fromDate, setFromDate] = useState("");
+    const [toDate, setToDate] = useState("");
     const [search, setSearch] = useState("");
    
 
     useEffect(() => {
 
-        loadReports(activeTab);
+        // Ignore a slow response if the user already switched tabs
+        let ignore = false;
+
+        async function loadReports() {
+
+            let data = [];
+
+            try {
+
+                if (activeTab === "borrowings") {
+
+                    data = await getBorrowingReport();
+
+                }
+
+                else if (activeTab === "equipment") {
+
+                    data = await getEquipmentReport();
+
+                }
+
+                else {
+
+                    data = await getOverdueReport();
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.log(error);
+
+            }
+
+            if (!ignore) setLoaded({ type: activeTab, rows: data });
+
+        }
+
+        loadReports();
+
+        return () => { ignore = true; };
 
     }, [activeTab]);
 
-    async function loadReports(type) {
+    // Never show one tab's rows under another tab
+    const loading = loaded.type !== activeTab;
+    const reports = loading ? [] : loaded.rows;
 
-        let data = [];
+    const invalidRange = fromDate !== "" && toDate !== "" && fromDate > toDate;
 
-        if (type === "borrowings") {
-
-            data = await getBorrowingReport();
-
-        }
-
-        else if (type === "equipment") {
-
-            data = await getEquipmentReport();
-
-        }
-
-        else {
-
-            data = await getOverdueReport();
-
-        }
-
-        setReports(data);
-
-    }
+    // Borrow Date filter (Borrowings tab only). Both dates are included.
+    const visibleReports =
+        activeTab !== "borrowings"
+            ? reports
+            : invalidRange
+                ? []
+                : reports.filter(item =>
+                    (!fromDate || item.borrowDate >= fromDate) &&
+                    (!toDate || item.borrowDate <= toDate)
+                );
 
     function handleExport() {
 
@@ -71,7 +105,7 @@ export default function Reports() {
                 "Status"
             ],
 
-            reports.map(item => [
+            visibleReports.map(item => [
 
                 item.referenceNo,
 
@@ -108,7 +142,7 @@ export default function Reports() {
                 "Status"
             ],
 
-            reports.map(item => [
+            visibleReports.map(item => [
 
                 item.equipment,
 
@@ -143,7 +177,7 @@ export default function Reports() {
                 "Days Overdue"
             ],
 
-            reports.map(item => [
+            visibleReports.map(item => [
 
                 item.referenceNo,
 
@@ -252,7 +286,7 @@ function handlePrint() {
             <ReportHeader />
 
             <ReportStats
-    reports={reports}
+    reports={visibleReports}
     activeTab={activeTab}
 />
 
@@ -264,6 +298,49 @@ function handlePrint() {
 
             />
 
+            {activeTab === "borrowings" && (
+
+                <div className="fade-up flex flex-wrap items-end gap-3">
+
+                    <label className="text-sm font-semibold text-ink">
+                        Borrow Date from
+                        <input
+                            type="date"
+                            value={fromDate}
+                            onChange={(e) => setFromDate(e.target.value)}
+                            className="mt-1 block rounded-xl border border-line bg-surface px-3 py-2 text-sm font-normal"
+                        />
+                    </label>
+
+                    <label className="text-sm font-semibold text-ink">
+                        to
+                        <input
+                            type="date"
+                            value={toDate}
+                            onChange={(e) => setToDate(e.target.value)}
+                            className="mt-1 block rounded-xl border border-line bg-surface px-3 py-2 text-sm font-normal"
+                        />
+                    </label>
+
+                    {(fromDate || toDate) && (
+                        <button
+                            onClick={() => { setFromDate(""); setToDate(""); }}
+                            className="rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-ground"
+                        >
+                            Clear dates
+                        </button>
+                    )}
+
+                    {invalidRange && (
+                        <p className="pb-2 text-sm font-semibold text-red-600">
+                            Please choose a valid range: the start date is after the end date.
+                        </p>
+                    )}
+
+                </div>
+
+            )}
+
             <div className="flex justify-end">
                 
 
@@ -273,6 +350,7 @@ function handlePrint() {
 
     <button
         onClick={handleExport}
+        disabled={loading || (activeTab === "borrowings" && invalidRange)}
         className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink shadow-sm transition-all hover:border-royal hover:bg-ground"
     >
         <FileDown
@@ -299,13 +377,23 @@ function handlePrint() {
 
             </div>
 
-            <ReportTable
+            {loading ? (
 
-                activeTab={activeTab}
+                <div className="rounded-2xl border border-line bg-surface p-12 text-center text-sm text-muted">
+                    Loading records...
+                </div>
 
-                reports={reports}
+            ) : (
 
-            />
+                <ReportTable
+
+                    activeTab={activeTab}
+
+                    reports={visibleReports}
+
+                />
+
+            )}
 
         </div>
 

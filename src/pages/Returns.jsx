@@ -37,7 +37,7 @@ export default function Returns() {
 
     const filteredReturns = returns.filter(item => {
 
-        const keyword = search.toLowerCase();
+        const keyword = search.trim().toLowerCase();
 
         return (
 
@@ -46,6 +46,8 @@ export default function Returns() {
             item.items?.some(i =>
                 i.equipmentName.toLowerCase().includes(keyword)
             ) ||
+
+            item.referenceNo?.toLowerCase().includes(keyword) ||
 
             `RTN-${String(item.id).padStart(4, "0")}`
                 .toLowerCase()

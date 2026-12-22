@@ -197,7 +197,12 @@ export default function Navbar({ onOpenSidebar }) {
 
     // Search
 
+    // What was typed last, so older slow answers are ignored
+    const latestQuery = useRef("");
+
     const handleSearch = async (value) => {
+
+        latestQuery.current = value;
 
         setSearch(value);
 
@@ -214,9 +219,13 @@ export default function Navbar({ onOpenSidebar }) {
             const data =
                 await searchAll(value);
 
+            if (latestQuery.current !== value) return;
+
             setResults(data);
 
         } catch {
+
+            if (latestQuery.current !== value) return;
 
             setResults([]);
 
@@ -225,6 +234,8 @@ export default function Navbar({ onOpenSidebar }) {
     };
 
     const handleSearchClick = (item) => {
+
+        latestQuery.current = "";
 
         setResults([]);
 
